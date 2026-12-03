@@ -1,22 +1,26 @@
-// The Midnight Toast Recipe Contest.
-// Writes one short toast recipe (<=600 chars) built on a single slice of
-// bread and at most four ordinary pantry ingredients: salted butter, honey,
-// cinnamon and flaky sea salt. The twist is the salt: it turns the honey
-// caramel-sweet and the cinnamon makes 1am feel like a bakery.
-//
-// Run: node main.ts  (writes /output/entry.txt; override with
-// MAKEFUN_OUTPUT_DIR for a local run)
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const OUT = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// Midnight Honey-Chilli Crunch Toast — one slice, four pantry ingredients.
+// The four pantry ingredients are: salted butter, runny honey, chilli
+// flakes, flaky sea salt. The bread itself is the single slice, not counted
+// among the four, per the contest brief.
+const ENTRY = `Midnight Honey-Chilli Crunch Toast
 
-const ENTRY =
-  'Midnight Honey-Butter Toast. 1 slice thick white bread; 1 tbsp salted butter; 1 tbsp honey; 1/2 tsp cinnamon; a pinch of flaky sea salt. Toast the bread until deeply golden and crisp at the edges. Butter it while it is still hot so it melts into every crumb. Drizzle the honey in slow ribbons, dust with cinnamon, finish with the salt. The salt makes the honey taste like caramel and the cinnamon makes 1am feel like a bakery. Eat standing up, over the sink, like a professional.';
+One thick slice of sourdough, toasted deep golden until it crackles. Spread 1 tbsp salted butter so it melts into the crumb, drizzle 1 tbsp runny honey, scatter a pinch of chilli flakes, and finish with flaky sea salt. The heat wakes the chilli, the honey turns syrupy, the salt makes every bite snap. Eat it standing up, over the sink, at midnight. Five minutes, one knife to wash.`;
 
-if ([...ENTRY].length > 600) throw new Error('entry over 600 characters');
-if (!ENTRY.trim()) throw new Error('entry is empty');
+// Gate: /output/entry.txt must be UTF-8 text of 1 to 600 characters.
+const MAX_CHARS = 600;
+if (!ENTRY.trim()) throw new Error("entry is empty");
+if (ENTRY.length > MAX_CHARS) {
+  throw new Error(`entry is ${ENTRY.length} chars, over the ${MAX_CHARS} cap`);
+}
 
-mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'entry.txt'), ENTRY, 'utf8');
-console.log(ENTRY);
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, ENTRY, "utf8");
+// Read back what we wrote: the graded artifact must be exactly this text.
+const roundTrip = readFileSync(outPath, "utf8");
+if (roundTrip !== ENTRY) throw new Error("round-trip mismatch in entry.txt");
+console.log(`wrote entry.txt (${ENTRY.length} chars)`);
